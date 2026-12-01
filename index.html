@@ -369,6 +369,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+a[aria-busy="true"]{opacity:.75;cursor:progress}
 body{margin:0;font-family:"Poppins",system-ui,sans-serif;font-weight:300;color:var(--ink);background:var(--ink);font-size:16.5px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 img{max-width:100%;display:block}
 a{color:inherit}
@@ -1239,7 +1240,7 @@ html:not(.js) .path li{opacity:1;transform:none}
         <p><strong>Réclamations.</strong> Par écrit à MY FINANCE, à l'attention de M. Emilien Joly ou de M. Erwan Baer, 105 rue des Mourettes, 26000 Valence, ou à contact@my-finance.fr. Accusé de réception sous dix jours, réponse sous deux mois au plus tard.</p>
         <p><strong>Médiation.</strong> Après une réclamation écrite restée sans réponse satisfaisante, vous pouvez saisir gratuitement le médiateur de la consommation : Médiation Consommation Développement (Medconsodev), Centre d'Affaires Stéphanois, Immeuble L'Horizon, Esplanade de France, 3 rue J. Constant Milleret, 42000 Saint-Étienne, www.medconsodev.eu.</p>
         <p><strong>Hébergement.</strong> GitHub Pages, service de GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis, pages.github.com. Nom de domaine enregistré auprès d'OVH SAS, 2 rue Kellermann, 59100 Roubaix.</p>
-        <p><strong>Données personnelles.</strong> Ce site ne dépose aucun cookie et n'utilise ni mesure d'audience ni publicité. L'hébergeur conserve l'adresse IP des visiteurs dans ses journaux techniques, pour la sécurité du service. Les informations que vous me confiez par téléphone, par e-mail ou en réservant un créneau (service Cal.com) servent uniquement à répondre à votre demande et à étudier votre projet. Vous pouvez y accéder, les faire rectifier ou effacer en écrivant à c.simon@my-finance.fr, et saisir la CNIL (www.cnil.fr) en cas de difficulté.</p>
+        <p><strong>Données personnelles.</strong> Ce site ne dépose aucun cookie et n'utilise ni mesure d'audience ni publicité. L'hébergeur conserve l'adresse IP des visiteurs dans ses journaux techniques, pour la sécurité du service. L'agenda de réservation est fourni par Cal.com et ne se charge que lorsque vous cliquez sur un bouton de rendez-vous. Les informations que vous me confiez par téléphone, par e-mail ou en réservant un créneau servent uniquement à répondre à votre demande et à étudier votre projet. Vous pouvez y accéder, les faire rectifier ou effacer en écrivant à c.simon@my-finance.fr, et saisir la CNIL (www.cnil.fr) en cas de difficulté.</p>
       </div>
     </div>
     <div class="mandatory">
@@ -1400,6 +1401,41 @@ html:not(.js) .path li{opacity:1;transform:none}
   });
   calc();
   $('#sim').addEventListener('submit',function(e){e.preventDefault()});
+})();
+/* Agenda Cal.com : chargé au premier clic sur un bouton de rendez-vous, lien classique en secours */
+(function(){
+  var LINK='christophe-simon',NS='rdv',SRC='https://app.cal.com/embed/embed.js',URL='https://cal.com/'+LINK;
+  var links=document.querySelectorAll('a[href="'+URL+'"]');
+  if(!links.length)return;
+  var state=0,trigger=null,timer=null,busy=null;
+  function done(){clearTimeout(timer);if(busy){busy.removeAttribute('aria-busy');busy=null}}
+  function open(){trigger.click()}
+  function fail(){done();state=3;location.href=URL}
+  function load(){
+    state=1;
+    trigger=document.createElement('button');trigger.type='button';trigger.hidden=true;trigger.tabIndex=-1;
+    trigger.setAttribute('aria-hidden','true');trigger.setAttribute('data-cal-link',LINK);
+    trigger.setAttribute('data-cal-namespace',NS);trigger.setAttribute('data-cal-config','{"layout":"month_view"}');
+    document.body.appendChild(trigger);
+    try{
+      (function(C,A,L){var p=function(a,ar){a.q.push(ar)};var d=C.document;C.Cal=C.Cal||function(){var cal=C.Cal;var ar=arguments;if(!cal.loaded){cal.ns={};cal.q=cal.q||[];d.head.appendChild(d.createElement('script')).src=A;cal.loaded=true}if(ar[0]===L){var api=function(){p(api,arguments)};var namespace=ar[1];api.q=api.q||[];if(typeof namespace==='string'){cal.ns[namespace]=cal.ns[namespace]||api;p(cal.ns[namespace],ar);p(cal,['initNamespace',namespace])}else p(cal,ar);return}p(cal,ar)}})(window,SRC,'init');
+      Cal('init',NS,{origin:'https://cal.com'});
+      Cal.ns[NS]('ui',{cssVarsPerTheme:{light:{'cal-brand':'#0A1421'}},hideEventTypeDetails:false,layout:'month_view'});
+    }catch(err){fail();return}
+    var s=document.head.querySelector('script[src="'+SRC+'"]');
+    if(!s){fail();return}
+    timer=setTimeout(function(){if(state===1)fail()},7000);
+    s.addEventListener('load',function(){if(state!==1)return;done();state=2;open()});
+    s.addEventListener('error',function(){if(state===1)fail()});
+  }
+  links.forEach(function(a){
+    a.addEventListener('click',function(e){
+      if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||state===3)return;
+      e.preventDefault();
+      if(state===2)open();
+      else if(state===0){busy=a;a.setAttribute('aria-busy','true');load()}
+    });
+  });
 })();
 </script>
 </body>
