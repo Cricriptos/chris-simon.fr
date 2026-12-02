@@ -1,8 +1,8 @@
-# chris-simon.fr
+# Fichiers du site
 
-Site de Christophe Simon, courtier en financement MyFinance à Tassin-la-Demi-Lune.
+Site statique d'une page, publié avec GitHub Pages.
 
-Site statique d'une page, publié avec GitHub Pages sur https://chris-simon.fr
+Le site en ligne : https://chris-simon.fr
 
 - `index.html` : la page (styles et scripts intégrés)
 - `assets/` : photos, logo et polices
